@@ -1,55 +1,58 @@
-# Custom Paddle Breakout
+# Breakout Game — 2D OpenGL
 
-Un joc arcade 2D dezvoltat in C++ si OpenGL, care aduce o inovatie clasicului Breakout: jucatorul isi construieste propria paleta inainte de a incepe nivelul. Proiectul demonstreaza o arhitectura curata de separare intre logica jocului si randare, fizica 2D personalizata si efecte vizuale dinamice.
+A 2D Breakout/Arkanoid game written in C++/OpenGL (on the UPB EGC graphics framework),
+featuring a custom paddle-designer menu, circle-vs-AABB collision, multi-hit bricks, and
+particle + screen-shake effects.
 
-## Descriere Proiect
+> Built as a scene (`Tema1`) inside the UPB `lab_m1` / `gfx-framework`.
 
-Jocul este impartit in doua stari distincte:
-1.  **Builder Mode (Meniu):** O interfata tip grid unde jucatorul deseneaza forma paletei folosind blocuri. Exista validari stricte pentru a asigura ca forma este jucabila (conexa si solida).
-2.  **Game Mode (Joc):** Nivelul propriu-zis de Breakout, unde jucatorul foloseste paleta creata pentru a distruge un zid de caramizi colorate.
+## Gameplay
 
-## Functionalitati Cheie
+- **Design your paddle** — before playing, place squares on a grid to build a custom paddle
+  shape; constraint validation checks the shape is legal, and the paddle's real width/height
+  are derived from it.
+- **Break the wall** — clear a wall of **5 × 12 bricks**, color-coded by hit points
+  (orange = 5 HP down to blue = 1 HP). Each hit scores a point; destroying a brick spawns a
+  particle burst and a screen shake.
+- **Lives & win/lose** — lose a life when the ball falls past the bottom; win by clearing all
+  bricks, lose when lives reach zero.
 
-### Arhitectura si Design
-* **State Management System:** Tranzitie fluida intre meniul de constructie si jocul propriu-zis.
-* **Logica Decuplata:** Separare completa intre logica de joc (`Tema1joc`) si motorul de randare (`Tema1`), facilitand mentenanta si debugging-ul.
+### Controls
+| Key | Action |
+|-----|--------|
+| `←` / `→` | Move the paddle |
+| `Space` | Launch the ball (released from the paddle) |
 
-### Gameplay si Fizica
-* **Custom Paddle Builder:** Sistem drag-and-drop pentru plasarea blocurilor in grid.
-* **Algoritm de Validare:** Verifica automat daca paleta construita este un dreptunghi solid si daca respecta proportiile necesare.
-* **Coliziuni Avansate:** Implementare matematica pentru detectia coliziunilor Cerc vs AABB (Axis-Aligned Bounding Box).
-* **Fizica Mingii:** Calcularea vectorilor de reflexie la impactul cu peretii, paleta si caramizile. Logica de tip "Pong" pentru controlul unghiului mingii in functie de punctul de impact pe paleta.
+## Technical highlights
 
-### Efecte Vizuale si Polish
-* **Sistem de Particule:** Generarea unei explozii de particule colorate influentate de gravitatie la distrugerea unei caramizi.
-* **Camera Shake:** Efect de tremurat al ecranului la impact pentru un feedback vizual puternic.
-* **Caramizi Dinamice:** Caramizile au HP (viata) variabil. Culoarea lor se schimba dinamic pe masura ce sunt lovite, indicand rezistenta ramasa.
+- **Custom collision detection** — hand-written **circle-vs-AABB** test (closest-point +
+  squared-distance), used for both paddle and bricks.
+- **Physics-based bounce** — paddle rebound angle depends on where the ball hits (edge hits
+  send it off at a sharper angle); brick rebound resolves along the axis of smallest overlap
+  and pushes the ball out of penetration.
+- **Multi-hit bricks** — per-brick HP, destroyed only after enough hits.
+- **Particle system** — 12 particles per broken brick, random radial velocities with gravity
+  and a short lifetime, tinted to the brick's color.
+- **Screen shake** — brief camera offset triggered on brick destruction.
+- **State machine** — separate menu (paddle designer) and gameplay states.
+- **2D rendering** — `mat3` translate/scale transforms, meshes (squares, circles) generated
+  in code, and on-screen text via the framework's text renderer.
 
-### Interfata (UI)
-* **Sistem de Scor si Vieti:** Afisare in timp real a progresului folosind un Text Renderer personalizat.
-* **Scalare UI:** Elementele de text si grid-ul se adapteaza corect la redimensionarea ferestrei sau Fullscreen.
+## Tech stack
+C++ · OpenGL · GLM · UPB `lab_m1` / EGC graphics framework
 
-## Controale
+## Project structure
 
-### In Meniu (Builder Mode)
-* **Mouse Click Stanga (Drag):** Plaseaza blocuri gri pentru a construi paleta.
-* **Mouse Click Dreapta:** Sterge un bloc plasat.
-* **Click pe Triunghiul Verde:** Start Joc (disponibil doar daca forma paletei este valida).
+Tema1.h / Tema1.cpp # scene: menu, rendering, input, state machine
+Tema1joc.h / Tema1joc.cpp # game logic: ball, paddle, bricks, collisions, particles
+Shaders/ # GLSL shaders
+VertexShader.glsl
+FragmentShader.glsl
 
-### In Joc (Breakout Mode)
-* **Tastele SAGETI Stanga / Dreapta:** Muta paleta pe orizontala.
-* **Tasta SPACE:** Lanseaza mingea de pe paleta la inceputul rundei.
 
-## Detalii Tehnice
-* **Limbaj:** C++
-* **API Grafic:** OpenGL (Core Profile)
-* **Shader Language:** GLSL
-* **Librarii:** GLEW, GLFW, GLM, FreeType (pentru text)
+## Build & run
 
-## Structura Caramizilor (Health System)
-Nivelul este generat procedural cu 5 randuri de caramizi, fiecare avand rezistenta diferita:
-* **Portocaliu:** 5 Lovituri
-* **Galben:** 4 Lovituri
-* **Rosu:** 3 Lovituri
-* **Verde:** 2 Lovituri
-* **Albastru:** 1 Lovitura
+This is a scene inside the UPB `lab_m1` framework, not standalone:
+1. Clone the framework (`gfx-framework` / `lab_m1`).
+2. Place `Tema1.*`, `Tema1joc.*` and the shader files into `src/lab_m1/Tema1/`.
+3. Register the `Tema1` scene in the framework's main, build with CMake, and run.
